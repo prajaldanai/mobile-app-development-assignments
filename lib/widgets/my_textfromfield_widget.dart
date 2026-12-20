@@ -7,25 +7,29 @@ class MyTextFormFieldWidget extends StatelessWidget {
     required this.labelText,
     required this.errorText,
      this.isObscure=false,
+    this.keyboardType = TextInputType.number,
+    this.prefixIcon = Icons.numbers,
   });
 
   final TextEditingController controller;
   final String labelText;
   final String errorText;
   final bool isObscure;
+  final TextInputType keyboardType;
+  final IconData prefixIcon;
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       obscureText: isObscure,
       controller: controller,
-      keyboardType: TextInputType.number,
+      keyboardType: keyboardType,
       decoration: InputDecoration(
         // filled: true,
         // fillColor: Colors.blue,
         labelText: labelText,
         border: OutlineInputBorder(),
-        prefixIcon: Icon(Icons.numbers),
+        prefixIcon: Icon(prefixIcon),
         suffixIcon: IconButton(
           onPressed: () {
             controller.clear();

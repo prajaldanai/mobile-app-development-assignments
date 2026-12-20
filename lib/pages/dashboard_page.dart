@@ -1,9 +1,9 @@
+import 'package:classwork3/bottom_pages/area_of_circle_page.dart';
+import 'package:classwork3/bottom_pages/arithmetic_page.dart';
+import 'package:classwork3/bottom_pages/home_page.dart';
+import 'package:classwork3/bottom_pages/simple_interest_page.dart';
+import 'package:classwork3/bottom_pages/student_details_page.dart';
 import 'package:classwork3/models/students.dart';
-import 'package:classwork3/pages/area_of_circle_page.dart';
-import 'package:classwork3/pages/arithmetic_page.dart';
-import 'package:classwork3/pages/home_page.dart';
-import 'package:classwork3/pages/simple_interest_page.dart';
-import 'package:classwork3/pages/student_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -16,19 +16,17 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   int _selectedIndex = 0;
 
-  // Shared student list used by Home and Students page
+  
   List<Student> lstStudents = [];
 
-  // Add student (called from Students page)
   void addStudent(Student student) {
     setState(() {
       lstStudents.add(student);
     });
   }
 
-  // Ask before deleting the student (called from Home page)
-  void deleteStudent(int index) {
-    showDialog(
+  Future<void> deleteStudent(int index) async {
+    final bool? confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text("Delete Student"),
@@ -36,32 +34,43 @@ class _DashboardPageState extends State<DashboardPage> {
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
+              Navigator.pop(context, false);
             },
             child: const Text("Cancel"),
           ),
           TextButton(
             onPressed: () {
-              setState(() {
-                lstStudents.removeAt(index);
-              });
-              Navigator.pop(context);
+              Navigator.pop(context, true);
             },
             child: const Text("Delete"),
           ),
         ],
       ),
     );
+
+    if (confirm == true) {
+      setState(() {
+        lstStudents.removeAt(index);
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    // List is inside build so Home page gets the latest students
+
+
+    
     List<Widget> lstBottomScreen = [
       HomePage(lstStudents: lstStudents, onDelete: deleteStudent),
+
+
       const AreaOfCirclePage(),
       const SimpleInterestPage(),
-      StudentPage(onAdd: addStudent),
+      StudentDetailsPage(
+        lstStudents: lstStudents,
+        onAdd: addStudent,
+        onDelete: deleteStudent,
+      ),
       const ArithmeticPage(),
     ];
 
@@ -70,12 +79,7 @@ class _DashboardPageState extends State<DashboardPage> {
         title: Text("Dashboard"),
         centerTitle: true,
       ),
-      // IndexedStack keeps every page alive, so typed values are not lost
-      body: IndexedStack(
-        sizing: StackFit.expand,
-        index: _selectedIndex,
-        children: lstBottomScreen,
-      ),
+      body: lstBottomScreen[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         items: const [

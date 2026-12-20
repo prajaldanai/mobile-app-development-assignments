@@ -61,21 +61,31 @@ void main() {
     }
 
     await addStudent('Ram', 'Sharma', 'Pokhara');
-    await addStudent('Sita', 'Thapa', 'Chitwan');
 
-    // Both appear on Home, and the Students tab shows no list
+    // Stays on the Students tab, form is cleared, student is listed below
+    expect(find.text('Add Student'), findsOneWidget);
+    expect(find.text('Ram'), findsNothing);
+    expect(find.text('Ram Sharma'), findsOneWidget);
+
+    await addStudent('Sita', 'Thapa', 'Chitwan');
+    expect(find.text('Ram Sharma'), findsOneWidget);
+    expect(find.text('Sita Thapa'), findsOneWidget);
+
+    // Home shows both students and no input fields
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(find.text('Ram Sharma'), findsOneWidget);
     expect(find.text('Sita Thapa'), findsOneWidget);
     expect(find.byType(TextFormField), findsNothing);
 
-    // Students stay after switching tabs
-    await tester.tap(find.text('Circle'));
-    await tester.pump();
-    await tester.tap(find.text('Home'));
-    await tester.pump();
+    // View Students page shows the same students
+    await tester.tap(find.text('Students'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View Students'));
+    await tester.pumpAndSettle();
+    expect(find.text('Student Information'), findsOneWidget);
     expect(find.text('Ram Sharma'), findsOneWidget);
+    expect(find.text('Sita Thapa'), findsOneWidget);
 
     // Cancel keeps both students
     await tester.tap(find.byIcon(Icons.delete).first);
@@ -88,7 +98,7 @@ void main() {
     expect(find.text('Ram Sharma'), findsOneWidget);
     expect(find.text('Sita Thapa'), findsOneWidget);
 
-    // Delete removes only the selected student (Ram)
+    // Delete Ram from the View page
     await tester.tap(find.byIcon(Icons.delete).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
@@ -96,11 +106,24 @@ void main() {
     expect(find.text('Ram Sharma'), findsNothing);
     expect(find.text('Sita Thapa'), findsOneWidget);
 
-    // Delete the last one: body is empty again
+    // Go back: Students tab and Home no longer have Ram
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Ram Sharma'), findsNothing);
+    expect(find.text('Sita Thapa'), findsOneWidget);
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ram Sharma'), findsNothing);
+    expect(find.text('Sita Thapa'), findsOneWidget);
+
+    // Delete Sita from Home: Home is empty, Students shows No Data
     await tester.tap(find.byIcon(Icons.delete));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     expect(find.byType(ListTile), findsNothing);
+    await tester.tap(find.text('Students'));
+    await tester.pumpAndSettle();
+    expect(find.text('No Data'), findsOneWidget);
   });
 }

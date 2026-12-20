@@ -10,12 +10,14 @@ class StudentListView extends StatelessWidget {
 
   final List<Student> lstStudents;
 
-  // Called with the index of the student when delete button is pressed
-  final Function(int index) onDelete;
+  final Future<void> Function(int index) onDelete;
 
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
+      // The page around it scrolls, so the list only takes the space it needs
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       separatorBuilder: (context, index) => const Divider(),
       itemCount: lstStudents.length,
       itemBuilder: (context, index) {

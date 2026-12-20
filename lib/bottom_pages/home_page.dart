@@ -11,19 +11,19 @@ class HomePage extends StatelessWidget {
 
   final List<Student> lstStudents;
 
-  // Called with the index of the student when delete icon is pressed
-  final Function(int index) onDelete;
+  final Future<void> Function(int index) onDelete;
 
   @override
   Widget build(BuildContext context) {
-    // Body stays empty until a student is added
     if (lstStudents.isEmpty) {
       return const SizedBox();
     }
 
-    return StudentListView(
-      lstStudents: lstStudents,
-      onDelete: onDelete,
+    return SingleChildScrollView(
+      child: StudentListView(
+        lstStudents: lstStudents,
+        onDelete: onDelete,
+      ),
     );
   }
 }
